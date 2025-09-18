@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AryaMail - Marketplace</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d0d;
+            color: #f3f4f6;
+        }
+        .page-content {
+            padding-bottom: 80px;
+        }
+        .message-modal {
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        .message-modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .product-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            cursor: pointer;
+            background-color: #1a1a1a;
+            color: #f3f4f6;
+            border: 1px solid #333;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(255, 0, 0, 0.3), 0 4px 6px -2px rgba(255, 0, 0, 0.2);
+        }
+        .rating-star {
+            color: #ffc107;
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        .menu-bar-button {
+            transition: transform 0.2s ease-in-out;
+        }
+        .menu-bar-button.active {
+            color: #ff0000;
+            transform: scale(1.1);
+        }
+        .live-notification {
+            animation: slideIn 0.5s ease-out, fadeOut 0.5s 5.5s forwards;
+            background-color: #333;
+            color: #f3f4f6;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <div class="flex-grow container mx-auto p-4 md:p-6 page-content">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6">
+            <div class="flex-grow text-center">
+                <h1 class="text-3xl font-extrabold text-white">AryaMail</h1>
+            </div>
+            <a href="https://wa.me/6281574769589" target="_blank" class="p-2 text-white bg-red-500 rounded-full shadow-md hover:bg-red-600 transition-colors">
+                <i class="fab fa-whatsapp text-lg"></i>
+            </a>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="mb-6 relative">
+            <input type="text" id="searchInput" placeholder="Cari produk..." class="w-full px-4 py-2 pl-10 rounded-full border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-red-500">
+            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+        </div>
+
+        <!-- User ID -->
+        <p id="user-id" class="text-sm text-gray-400 mb-4 break-all text-center">ID Pengguna: Memuat...</p>
+
+        <!-- Live Notification -->
+        <div id="live-notification-container" class="fixed top-24 left-1/2 transform -translate-x-1/2 w-full max-w-sm px-4 z-30">
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-spinner" class="text-center p-8 hidden">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-red-500 mx-auto"></div>
+            <p class="mt-4 text-gray-400 font-semibold">Memuat aplikasi...</p>
+        </div>
+
+        <!-- Dynamic Content Area -->
+        <main id="app-container">
+            <!-- Home Page (Produk) -->
+            <div id="homePage" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" style="display: none;"></div>
+
+            <!-- Order Page -->
+            <div id="orderPage" class="w-full" style="display: none;">
+                <h2 class="text-2xl font-bold text-white mb-4">Pesanan Anda</h2>
+                <div id="customer-orders-list" class="space-y-4"></div>
+                <div id="no-customer-orders" class="p-4 bg-gray-800 rounded-lg shadow-sm text-center text-gray-500 mt-4">
+                    Belum ada pesanan.
+                </div>
+            </div>
+
+            <!-- Payment Page -->
+            <div id="paymentPage" class="w-full max-w-md mx-auto p-6 bg-gray-800 rounded-xl shadow-lg" style="display: none;">
+                <h2 class="text-2xl font-bold text-white mb-4 text-center">Formulir Pembayaran</h2>
+                <p class="text-center text-gray-400 mb-6">Silakan transfer ke:<br>
+                <span class="font-bold text-lg text-red-500">DANA: 081574769589 a/n Nenih</span></p>
+                <div class="mb-4">
+                    <label for="dana-name" class="block text-sm font-medium text-gray-400">Nama Akun DANA Anda</label>
+                    <input type="text" id="dana-name" class="mt-1 block w-full px-3 py-2 bg-gray-900 border border-gray-700 text-white rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div class="mb-4">
+                    <label for="dana-number" class="block text-sm font-medium text-gray-400">Nomor Telepon DANA Anda</label>
+                    <input type="tel" id="dana-number" class="mt-1 block w-full px-3 py-2 bg-gray-900 border border-gray-700 text-white rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div class="mb-6">
+                    <label for="wa-number" class="block text-sm font-medium text-gray-400">Nomor WhatsApp Anda</label>
+                    <input type="tel" id="wa-number" class="mt-1 block w-full px-3 py-2 bg-gray-900 border border-gray-700 text-white rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div class="flex justify-between items-center">
+                    <button id="send-payment" class="w-full py-2 px-4 bg-red-600 text-white font-semibold rounded-md shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">Kirim Pembayaran</button>
+                </div>
+            </div>
+
+            <!-- Modal Message -->
+            <div id="message-modal" class="message-modal fixed inset-0 flex items-center justify-center p-4 bg-black bg-opacity-50 z-50 hidden">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition-all scale-95 duration-300">
+                    <h3 id="modal-title" class="text-xl font-bold mb-2 text-white"></h3>
+                    <p id="modal-message" class="text-gray-400 mb-4"></p>
+                    <div class="flex justify-end space-x-2">
+                        <button id="modal-close" class="px-4 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-600">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
